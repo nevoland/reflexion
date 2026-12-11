@@ -1,9 +1,9 @@
 /* global document */
 
-import { render } from "preact";
-
 import { App } from "./App.tsx";
 import { observeDarkMode } from "./tools.ts";
+
+import { mount } from "#render";
 
 import "./main.css";
 
@@ -11,4 +11,4 @@ observeDarkMode((isDark) => {
   document.body.classList[isDark ? "add" : "remove"]("dark");
 });
 
-render(<App />, document.getElementById("app")!);
+mount(<App />, document.getElementById("app")!);

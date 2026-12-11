@@ -1,4 +1,4 @@
-import type { NevoProps } from "realue";
+import type { NevoProps } from "../dependencies/types";
 
 import type { ScrollState } from "./ScrollState";
 

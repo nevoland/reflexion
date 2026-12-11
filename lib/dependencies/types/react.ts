@@ -1,17 +1,14 @@
-import type { Dispatch, ReactNode } from "react";
-
-type StateUpdater<S> = S | ((prevState: S) => S);
-
-export type ComponentChildren = Iterable<ReactNode>;
-
 export type {
+  AllHTMLAttributes as HTMLAttributes,
+  ComponentType as Component,
+  CSSProperties,
+  Dispatch,
+  MouseEvent,
+  ReactElement as Element,
   ReactNode as ComponentChild,
-  ReactNode as VNode,
-  JSX,
+  ReactNode as ComponentChildren,
   Ref,
-  Component,
+  SetStateAction as StateUpdater,
+  UIEvent,
 } from "react";
-
-export type { Dispatch, StateUpdater };
-
-export type StateMutator<T> = Dispatch<StateUpdater<T>>;
+export type { Name, NevoProps, ValueMutator } from "realue/react";

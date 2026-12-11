@@ -1,6 +1,7 @@
-import type { JSX } from "../dependencies/types";
+import type { HTMLAttributes } from "../dependencies/types";
 
-export type IntrinsicHTMLElement = Pick<
-  JSX.IntrinsicElements,
-  keyof HTMLElementTagNameMap
->;
+export type IntrinsicHTMLElement = {
+  [Tag in keyof HTMLElementTagNameMap]: HTMLAttributes<
+    HTMLElementTagNameMap[Tag]
+  >;
+};

@@ -1,6 +1,11 @@
-import { useResizeEffect } from "realue";
+"use client";
 
-import { useCallback, useLayoutEffect, useState } from "../dependencies.js";
+import {
+  useCallback,
+  useLayoutEffect,
+  useResizeEffect,
+  useState,
+} from "../dependencies.js";
 import type { ScrollContentProps } from "../types/ScrollContentProps.js";
 
 import { Flex } from "./Flex.js";

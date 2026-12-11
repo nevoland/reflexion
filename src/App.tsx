@@ -1,9 +1,13 @@
 /* eslint-disable no-irregular-whitespace */
 import { clsx } from "clsx";
-import type { ComponentChildren } from "preact";
-import { useCallback, useEffect, useRef, useState } from "preact/hooks";
-import { useResizeEffect } from "realue";
 
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useResizeEffect,
+  useState,
+} from "../lib/dependencies.js";
 import {
   Flex,
   Scroll,
@@ -56,7 +60,7 @@ function TableRow() {
       minWidth="fill"
     >
       <Flex align="left" height={36} width={200}>
-        <span class="w-full truncate">
+        <span className="w-full truncate">
           Tempora aut sint corrupti. Repudiandae sit dolorem ut quia eos nulla
           nemo et. Et ut dicta mollitia eligendi molestiae. Voluptate minima
           aperiam id voluptatum voluptatibus quos nulla adipisci. Sit at velit
@@ -172,8 +176,11 @@ function CustomScrollContent({
         <br />
         Out of {contentWidth} / {contentHeight}
         <br />
-        <div class="relative">
-          <div class="absolute" style={{ top, left }}>
+        <div className="relative">
+          <div
+            className="absolute"
+            style={{ top: `${top}px`, left: `${left}px` }}
+          >
             {children}
           </div>
         </div>
@@ -184,6 +191,11 @@ function CustomScrollContent({
 
 export function App() {
   const [scroll, setScroll] = useState({ left: 0, top: 0 });
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // Lets the browser tests check that `Scroll` forwards its ref to its root element
+    (globalThis as { scrollRef?: unknown }).scrollRef = scrollRef;
+  }, []);
 
   return (
     <Flex direction="vertical" height="fill" width="fill">
@@ -200,8 +212,15 @@ export function App() {
         </Flex>
       </Flex>
       <Flex direction="horizontal" height="fill" width="fill">
-        <Scroll class="b" height="fill" noShrink width={220}>
-          <div class="p-2" style={{ width: 600, height: 3000 }}>
+        <Scroll
+          className="b"
+          data-testid="text-scroll"
+          height="fill"
+          noShrink
+          ref={scrollRef}
+          width={220}
+        >
+          <div className="p-2" style={{ width: "600px", height: "3000px" }}>
             Lorem ipsum officia ullamco enim et in sint pariatur et occaecat
             cillum deserunt incididunt qui dolor occaecat dolore ut id ut ut
             elit minim ut sed dolore tempor in ut ad velit adipisicing dolore
@@ -242,7 +261,7 @@ export function App() {
         <Scroll class="b" height="fill" noShrink width={220}>
           <div>
             <button
-              class="m-1 block border"
+              className="m-1 block border"
               onClick={() => {
                 setScroll({ left: 0, top: 0 });
               }}
@@ -250,7 +269,7 @@ export function App() {
               0
             </button>
             <button
-              class="m-1 block border"
+              className="m-1 block border"
               onClick={() => {
                 setScroll({ left: 0, top: 500_000_000_000 });
               }}
@@ -258,7 +277,7 @@ export function App() {
               500 000 000 000
             </button>
             <button
-              class="m-1 block border"
+              className="m-1 block border"
               onClick={() => {
                 setScroll({ left: 0, top: 5_000_000_000_000 });
               }}

@@ -1,8 +1,10 @@
+"use client";
+
 import { clamp } from "@nevoland/clamp";
 import { getGlobal } from "@nevoland/get-global";
 import { on, once } from "futurise";
 
-import type { JSX } from "../dependencies/types";
+import type { MouseEvent } from "../dependencies/types";
 import { clsx, useCallback, useRef, useState } from "../dependencies.js";
 import type { ScrollBarProps } from "../types";
 
@@ -12,13 +14,16 @@ export function ScrollBar({
   value = 0,
   name,
   onChange,
-  size,
-  contentSize,
+  size: givenSize,
+  contentSize: givenContentSize,
   minLength = 20,
 }: ScrollBarProps) {
-  if (contentSize === undefined || size === undefined || contentSize <= size) {
-    return null;
-  }
+  const hidden =
+    givenContentSize === undefined ||
+    givenSize === undefined ||
+    givenContentSize <= givenSize;
+  const size = givenSize ?? 0;
+  const contentSize = givenContentSize ?? 0;
   const knobSize = clamp((size / contentSize) * size, minLength, size);
   const trackSize = size - knobSize;
   const offset = clamp(
@@ -33,7 +38,7 @@ export function ScrollBar({
   valueRef.current = value;
 
   const onMouseDownKnob = useCallback(
-    (event: JSX.TargetedMouseEvent<HTMLDivElement>) => {
+    (event: MouseEvent<HTMLDivElement>) => {
       const locationOrigin = name === "top" ? event.clientY : event.clientX;
       const valueOrigin = valueRef.current;
       event.preventDefault();
@@ -71,7 +76,7 @@ export function ScrollBar({
   );
 
   const onMouseDownTrack = useCallback(
-    (event: JSX.TargetedMouseEvent<HTMLDivElement>) => {
+    (event: MouseEvent<HTMLDivElement>) => {
       const locationOrigin = name === "top" ? event.clientY : event.clientX;
       const trackOrigin =
         event.currentTarget.getBoundingClientRect()[name] + knobSize / 2;
@@ -113,6 +118,11 @@ export function ScrollBar({
     [trackSize, knobSize, onChange, name],
   );
 
+  // Returns only after every hook ran, as React requires the same hooks at each render
+  if (hidden) {
+    return null;
+  }
+
   return name === "top" ? (
     <Flex
       align="top"
@@ -126,7 +136,7 @@ export function ScrollBar({
         class={clsx(active && "ScrollBar-knob-active")}
         height={knobSize}
         onMouseDown={onMouseDownKnob}
-        style={{ marginTop: offset }}
+        style={{ marginTop: `${offset}px` }}
       />
     </Flex>
   ) : (
@@ -141,7 +151,7 @@ export function ScrollBar({
       <Flex
         class={clsx(active && "ScrollBar-knob-active")}
         onMouseDown={onMouseDownKnob}
-        style={{ marginLeft: offset }}
+        style={{ marginLeft: `${offset}px` }}
         width={knobSize}
       />
     </Flex>

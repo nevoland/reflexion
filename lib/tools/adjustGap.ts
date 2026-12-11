@@ -12,6 +12,7 @@ export function adjustGap(style: object | null, gap: Gap | undefined) {
   }
   return {
     ...style,
-    gap,
+    // Adds the pixel unit to numbers, because Preact 11 only does it through `preact/compat`
+    gap: typeof gap === "number" ? `${gap}px` : gap,
   };
 }

@@ -2,7 +2,6 @@ import jsConfig from "@eslint/js";
 import parser from "@typescript-eslint/parser";
 import prettierConfig from "eslint-config-prettier";
 import importPlugin from "eslint-plugin-import";
-import infernoPlugin from "eslint-plugin-inferno";
 import reactPlugin from "eslint-plugin-react";
 import sortkeysPlugin from "eslint-plugin-sort-keys";
 import tailwindcssPlugin from "eslint-plugin-tailwindcss";
@@ -20,10 +19,16 @@ const GLOBAL_NAME_LIST = [
   "SVGElementTagNameMap",
   "ScrollToOptions",
   "HTMLElement",
+  "EventTarget",
+  "WheelEvent",
+  "UIEvent",
 ];
 
 /** @type { import("eslint").Linter.FlatConfig[] } */
 export default [
+  {
+    ignores: ["**/dist/**"],
+  },
   {
     files: ["**/*.{js,ts,jsx,tsx}"],
     ignores: ["dist/**/*", "node_modules/**/*"],
@@ -43,7 +48,6 @@ export default [
     },
     plugins: {
       import: importPlugin,
-      inferno: infernoPlugin,
       react: reactPlugin,
       sortkeys: sortkeysPlugin,
       tailwindcss: tailwindcssPlugin,
@@ -103,7 +107,6 @@ export default [
           "newlines-between": "always",
         },
       ],
-      "inferno/jsx-props-class-name": ["error", "class"],
       "jest/no-deprecated-functions": "off",
       "line-comment-position": [
         "error",
@@ -151,6 +154,8 @@ export default [
       ],
       "react/jsx-key": "off",
       "react/jsx-sort-props": "error",
+      // Intrinsic elements take the property names of React, such as `className`, which Preact supports as well
+      "react/no-unknown-property": "error",
       "sort-imports": [
         "error",
         {
@@ -181,6 +186,16 @@ export default [
     },
     settings: {
       ...importPlugin.configs.typescript.settings,
+      "import/external-module-folders": [
+        ...importPlugin.configs.typescript.settings[
+          "import/external-module-folders"
+        ],
+        // The fixture apps import the packed package from there
+        "tests/fixtures/node_modules",
+      ],
+      react: {
+        version: "detect",
+      },
     },
   },
   {

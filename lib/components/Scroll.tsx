@@ -1,14 +1,8 @@
+"use client";
+
 import { clamp } from "@nevoland/clamp";
 import { clsx } from "clsx";
-import { interval } from "futurise";
-import {
-  type Name,
-  type ValueMutator,
-  useObject,
-  useReferencedState,
-  useResizeEffect,
-  useSyncedState,
-} from "realue";
+import { interval, on } from "futurise";
 import { EMPTY_ARRAY, setProperty } from "unchangeable";
 
 import type {
@@ -16,16 +10,20 @@ import type {
   ComponentChild,
   ComponentChildren,
   Dispatch,
-  JSX,
-  Ref,
+  Name,
+  ValueMutator,
 } from "../dependencies/types";
 import {
-  forwardRef,
   useCallback,
   useEffect,
   useMemo,
+  useObject,
   useRef,
+  useRefList,
+  useReferencedState,
+  useResizeEffect,
   useState,
+  useSyncedState,
 } from "../dependencies.js";
 import type {
   FlexProps,
@@ -102,31 +100,29 @@ const RESIZE_OPTIONS = {
   box: "border-box",
 } as const;
 
-function Scroll(
-  {
-    value = INITIAL_VALUE,
-    name = "",
-    onChange,
-    class: className,
-    overflow,
-    width = "fill",
-    height = "fill",
-    onSizeChange: parentOnSizeChange,
-    onContentSizeChange: parentOnContentSizeChange,
-    contentHeight,
-    contentWidth,
-    offsetLeft = 0,
-    offsetTop = 0,
-    corner,
-    contentClass,
-    Scroller,
-    ScrollContent = ScrollContentDefault,
-    ScrollBar = ScrollBarDefault,
-    children,
-    ...props
-  }: ScrollProps,
-  parentRef?: Ref<HTMLDivElement>,
-) {
+function Scroll({
+  value = INITIAL_VALUE,
+  name = "",
+  onChange,
+  class: className,
+  overflow,
+  width = "fill",
+  height = "fill",
+  onSizeChange: parentOnSizeChange,
+  onContentSizeChange: parentOnContentSizeChange,
+  contentHeight,
+  contentWidth,
+  offsetLeft = 0,
+  offsetTop = 0,
+  corner,
+  contentClass,
+  Scroller,
+  ScrollContent = ScrollContentDefault,
+  ScrollBar = ScrollBarDefault,
+  children,
+  ref: parentRef,
+  ...props
+}: ScrollProps) {
   const { 0: size, 1: setSize } = useSyncedState(
     INITIAL_SIZE,
     parentOnSizeChange,
@@ -237,13 +233,25 @@ function Scroll(
     }
   }, [contentHeight, contentWidth]);
 
-  const onWheel = useCallback<
-    (event: JSX.TargetedWheelEvent<HTMLDivElement>) => void
-  >((event) => {
-    event.preventDefault();
-    event.stopPropagation();
-    scrollBy(event.deltaX, event.deltaY);
-  }, EMPTY_ARRAY);
+  const { 0: root, 1: setRoot } = useState<HTMLDivElement | null>(null);
+  const rootRef = useRefList(parentRef, setRoot);
+
+  useEffect(() => {
+    if (root == null) {
+      return;
+    }
+    // Listens natively, because React registers `onWheel` as a passive listener, which cannot prevent the page from scrolling
+    return on(
+      root,
+      "wheel",
+      (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        scrollBy(event.deltaX, event.deltaY);
+      },
+      { passive: false },
+    );
+  }, [root, scrollBy]);
 
   const onResize = useCallback(() => {
     const node = nodeRef.current?.firstElementChild;
@@ -297,13 +305,16 @@ function Scroll(
   const hasVerticalScroll = contentSize.height > size.height;
   const hasHorizontalScroll = contentSize.width > size.width;
 
+  // Leaves out the `key` of the property props, because React warns when a `key` is spread into JSX
+  const { key: _topKey, ...topProperty } = property("top");
+  const { key: _leftKey, ...leftProperty } = property("left");
+
   return (
     <Flex
       class={clsx("Scroll", className)}
       direction="vertical"
       height={height}
-      onWheel={onWheel}
-      ref={parentRef}
+      ref={rootRef}
       width={width}
       {...props}
     >
@@ -328,7 +339,7 @@ function Scroll(
         </ScrollContent>
         {ScrollBar && hasVerticalScroll && (
           <ScrollBar
-            {...property("top")}
+            {...topProperty}
             contentSize={contentSize.height}
             size={size.height}
           />
@@ -337,7 +348,7 @@ function Scroll(
       {ScrollBar && hasHorizontalScroll && (
         <Flex direction="horizontal" height="hug" width="fill">
           <ScrollBar
-            {...property("left")}
+            {...leftProperty}
             contentSize={contentSize.width}
             size={size.width}
           />
@@ -380,6 +391,4 @@ function Scroll(
   );
 }
 
-const ScrollExported = forwardRef(Scroll) as typeof Scroll;
-
-export { ScrollExported as Scroll };
+export { Scroll };

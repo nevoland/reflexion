@@ -1,3 +1,5 @@
+"use client";
+
 import { clsx, useCallback } from "../dependencies.js";
 import type { ScrollerProps } from "../types/ScrollerProps";
 

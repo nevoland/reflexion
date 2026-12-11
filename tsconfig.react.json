@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "jsxImportSource": "react",
+    "paths": {
+      "#adapter": ["./lib/dependencies/react.ts"],
+      "#adapter/types": ["./lib/dependencies/types/react.ts"],
+      "#render": ["./src/render/react.ts"]
+    }
+  },
+  "include": ["src", "lib"],
+  "exclude": [
+    "lib/dependencies/preact.ts",
+    "lib/dependencies/types/preact.ts",
+    "src/render/preact.ts"
+  ]
+}

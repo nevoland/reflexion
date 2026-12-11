@@ -9,6 +9,10 @@
       "types": "./dist/main.d.ts",
       "import": "./dist/main.js"
     },
+    "./react": {
+      "types": "./dist/react/main.d.ts",
+      "import": "./dist/react/main.js"
+    },
     "./dist/*": {
       "import": "./dist/*",
       "require": "./dist/*"
@@ -33,14 +37,22 @@
   ],
   "scripts": {
     "dev": "vite",
+    "dev:react": "TARGET=react vite",
     "dev:test": "vitest --update",
-    "dev:build": "tsc --watch --project tsconfig.package.json",
-    "test": "npm run lint && npm run format && vitest run",
-    "build": "rm -rf dist; tsc --project tsconfig.package.json && cp lib/main.css dist/",
-    "build:doc": "typedoc --tsconfig tsconfig.package.json",
-    "build:doc:save": "typedoc --tsconfig tsconfig.package.json && git add -A && git commit -a -m 'Update doc'",
+    "dev:build": "tsc --watch --project tsconfig.package.preact.json & tsc-alias --watch --project tsconfig.package.preact.json",
+    "test": "npm run lint && npm run test:types && npm run format && vitest run",
+    "test:browser": "playwright test",
+    "test:package": "node scripts/pack-fixtures.js && tsc --project tests/fixtures/preact && tsc --project tests/fixtures/react && playwright test --config playwright.package.config.ts",
+    "test:types": "tsc --project tsconfig.preact.json && tsc --project tsconfig.react.json",
+    "build": "rm -rf dist && npm run build:preact && npm run build:react && cp lib/main.css dist/",
+    "build:preact": "tsc --project tsconfig.package.preact.json && tsc-alias --project tsconfig.package.preact.json",
+    "build:react": "tsc --project tsconfig.package.react.json && tsc-alias --project tsconfig.package.react.json",
+    "build:doc": "typedoc --tsconfig tsconfig.package.preact.json",
+    "build:doc:save": "typedoc --tsconfig tsconfig.package.preact.json && git add -A && git commit -a -m 'Update doc'",
     "build:demo": "vite build",
+    "check:package": "publint && attw --pack . --profile esm-only --ignore-rules internal-resolution-error && node scripts/check-dist.js",
     "prepare": "npm run build",
+    "prepublishOnly": "npm test && npm run build && npm run check:package",
     "start": "vite preview",
     "format": "prettier --check './**/*.{css,scss,md,mdx,json,tsx,ts,jsx,js}'",
     "format:fix": "prettier --write './**/*.{css,scss,md,mdx,json,tsx,ts,jsx,js}'",
@@ -55,33 +67,41 @@
     "release:beta": "npm version prerelease --preid=beta && git push origin --follow-tags && npm publish --tag=next"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
     "@eslint/js": "^8.57.1",
-    "@preact/preset-vite": "^2.9.2",
+    "@playwright/test": "^1.66.0",
+    "@preact/preset-vite": "^2.10.6",
     "@types/eslint": "^8.56.12",
     "@types/node": "^20.17.9",
-    "@types/react": "^19.0.10",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "@typescript-eslint/parser": "^7.18.0",
+    "@vitejs/plugin-react": "^4.7.0",
     "autoprefixer": "^10.4.20",
     "cssnano": "^6.1.2",
     "eslint": "^8.57.1",
     "eslint-config-preact": "^1.5.0",
     "eslint-config-prettier": "^9.1.0",
     "eslint-plugin-import": "^2.31.0",
-    "eslint-plugin-inferno": "^7.34.0",
     "eslint-plugin-sort-keys": "^2.3.5",
     "eslint-plugin-tailwindcss": "^3.17.5",
     "eslint-plugin-vitest": "^0.5.4",
     "postcss": "^8.4.49",
     "postcss-pseudo-classes": "^0.4.0",
-    "preact": "^10.25.0",
+    "preact": "^11.3.0",
     "prettier": "^3.4.1",
     "prettier-plugin-tailwindcss": "^0.6.9",
+    "publint": "^0.3.25",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "tailwindcss": "^3.4.15",
+    "tsc-alias": "^1.9.12",
     "typedoc": "^0.27.2",
     "typedoc-plugin-markdown": "^3.17.1",
     "typescript": "^5.7.2",
     "vite": "^4.5.5",
     "vite-plugin-module-list": "^2.2.2",
+    "vite-tsconfig-paths": "^5.1.4",
     "vitest": "^0.34.6"
   },
   "dependencies": {
@@ -92,7 +112,20 @@
     "realue": "^5.0.0-alpha.22",
     "unchangeable": "^1.7.3"
   },
-  "optionalDependencies": {
-    "react": "^19.0.0"
+  "peerDependencies": {
+    "@types/react": ">=19.0.0",
+    "preact": ">=11.0.0",
+    "react": ">=19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@types/react": {
+      "optional": true
+    },
+    "preact": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
   }
 }

@@ -1,3 +1,3 @@
-export * from "./dependencies/react.ts";
+export * from "#adapter";
 
 export { clsx } from "clsx";

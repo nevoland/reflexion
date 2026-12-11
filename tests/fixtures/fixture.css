@@ -1,0 +1,17 @@
+html,
+body {
+  margin: 0;
+}
+
+.ScrollBar > .Flex {
+  background-color: black;
+  opacity: 0.4;
+}
+
+.ScrollBar.Flex-vertical > .Flex {
+  min-width: 10px;
+}
+
+.ScrollBar.Flex-horizontal > .Flex {
+  min-height: 10px;
+}

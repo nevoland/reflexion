@@ -5,7 +5,6 @@ export const toChildArray = Children.toArray;
 export {
   createElement,
   cloneElement,
-  forwardRef,
   useCallback,
   useEffect,
   useRef,
@@ -13,3 +12,10 @@ export {
   useMemo,
   useLayoutEffect,
 } from "react";
+export {
+  useObject,
+  useReferencedState,
+  useRefList,
+  useResizeEffect,
+  useSyncedState,
+} from "realue/react";

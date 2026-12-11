@@ -1,14 +1,23 @@
-import type { Dispatch, StateUpdater } from "preact/hooks";
-
-export type {
-  ComponentChild,
-  ComponentChildren,
-  JSX,
-  Ref,
-  AnyComponent as Component,
-  VNode,
+import type {
+  AllHTMLAttributes,
+  TargetedMouseEvent,
+  TargetedUIEvent,
 } from "preact";
 
-export type { Dispatch, StateUpdater };
+export type {
+  AnyComponent as Component,
+  ComponentChild,
+  ComponentChildren,
+  CSSProperties,
+  Ref,
+  VNode as Element,
+} from "preact";
+export type { Dispatch, StateUpdater } from "preact/hooks";
+export type { Name, NevoProps, ValueMutator } from "realue";
 
-export type StateMutator<T> = Dispatch<StateUpdater<T>>;
+export type HTMLAttributes<Target extends EventTarget = EventTarget> =
+  AllHTMLAttributes<Target>;
+
+export type MouseEvent<Target extends EventTarget> = TargetedMouseEvent<Target>;
+
+export type UIEvent<Target extends EventTarget> = TargetedUIEvent<Target>;

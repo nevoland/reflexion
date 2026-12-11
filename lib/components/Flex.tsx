@@ -1,71 +1,64 @@
+"use client";
+
 import { getGlobal } from "@nevoland/get-global";
 import { clsx } from "clsx";
 
-import type { JSX, Ref, VNode } from "../dependencies/types";
-import {
-  forwardRef,
-  toChildArray,
-  createElement as h,
-} from "../dependencies.js";
+import type { Element, HTMLAttributes } from "../dependencies/types";
+import { createElement as h, toChildArray } from "../dependencies.js";
 import { flex } from "../tools/flex.js";
 import { merge } from "../tools/merge.js";
 import type { ElementFromTag, FlexProps, FlexableComponent } from "../types";
 
 const IS_FIREFOX = /Gecko\/\d/i.test(getGlobal().navigator?.userAgent ?? "");
 
+/**
+ * Creates an intrinsic element with abstracted CSS Flexbox properties.
+ */
 function Flex<C extends FlexableComponent>(
   props: FlexProps<C> & { Component: C } & Omit<
-      JSX.AllHTMLAttributes<ElementFromTag<C>>,
+      HTMLAttributes<ElementFromTag<C>>,
       keyof FlexProps<C>
     >,
-  ref?: Ref<ElementFromTag<C>>,
-): JSX.Element;
+): Element;
 function Flex(
   props: FlexProps<"div"> &
-    Omit<JSX.AllHTMLAttributes<HTMLDivElement>, keyof FlexProps<"div">>,
-  ref?: Ref<HTMLDivElement>,
-): JSX.Element;
-function Flex<C extends FlexableComponent>(
-  {
-    Component = "div",
-    class: realClassName,
-    className = realClassName,
-    style,
-    children,
-    direction,
-    align,
-    wrap = false,
-    scroll = false,
-    overflow = (scroll
-      ? "auto"
-      : IS_FIREFOX &&
+    Omit<HTMLAttributes<HTMLDivElement>, keyof FlexProps<"div">>,
+): Element;
+function Flex<C extends FlexableComponent>({
+  Component = "div",
+  class: classValue,
+  className,
+  style,
+  children,
+  direction,
+  align,
+  wrap = false,
+  scroll = false,
+  overflow = (scroll
+    ? "auto"
+    : IS_FIREFOX &&
         (direction !== undefined || align !== undefined) &&
         toChildArray(children).some(
           (child) =>
-            (child as VNode)?.type === Flex &&
+            (child as Element)?.type === Flex &&
             (child as { props?: { scroll?: boolean } }).props?.scroll === true,
         )
       ? "hidden"
       : undefined) as FlexProps<any>["overflow"],
-    gap,
-    width,
-    minWidth,
-    maxWidth,
-    height,
-    minHeight,
-    maxHeight,
-    noShrink,
-    ...props
-  }:
-    | (FlexProps<C> &
-        Omit<JSX.AllHTMLAttributes<ElementFromTag<C>>, keyof FlexProps<C>>)
-    | (FlexProps<"div"> &
-        Omit<
-          JSX.AllHTMLAttributes<ElementFromTag<"div">>,
-          keyof FlexProps<"div">
-        >),
-  ref?: Ref<ElementFromTag<C>>,
-) {
+  gap,
+  width,
+  minWidth,
+  maxWidth,
+  height,
+  minHeight,
+  maxHeight,
+  noShrink,
+  ref,
+  ...props
+}:
+  | (FlexProps<C> & Omit<HTMLAttributes<ElementFromTag<C>>, keyof FlexProps<C>>)
+  | (FlexProps<"div"> &
+      Omit<HTMLAttributes<ElementFromTag<"div">>, keyof FlexProps<"div">>)) {
   const currentDirection =
     direction ?? (align === undefined ? undefined : "horizontal");
   const currentAlign =
@@ -73,12 +66,13 @@ function Flex<C extends FlexableComponent>(
   return h(
     Component,
     {
-      class: clsx(
+      className: clsx(
         "Flex",
         width === "fill" && "Flex-width-fill",
         height === "fill" && "Flex-height-fill",
         currentDirection && `Flex-${currentDirection}`,
         scroll && "Flex-scroll",
+        classValue,
         className,
       ),
       ref,
@@ -105,9 +99,4 @@ function Flex<C extends FlexableComponent>(
   );
 }
 
-/**
- * Creates a an intrinsic element with abstracted CSS Flexbox properties.
- */
-const FlexExported = forwardRef(Flex) as typeof Flex;
-
-export { FlexExported as Flex };
+export { Flex };
