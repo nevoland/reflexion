@@ -23,7 +23,8 @@ export default defineConfig({
   reporter: "list",
   testDir: "tests",
   webServer: LIBRARY_LIST.map((library, index) => ({
-    command: `npx vite --port ${PORT + index} --strictPort`,
+    // Bypasses the lock that keeps Vite from starting a second server for the same library, so that the tests can run while `npm run dev` is running
+    command: `npx vite --port ${PORT + index} --strictPort --bypass-lock`,
     env: { TARGET: library },
     reuseExistingServer: !process.env.CI,
     url: `http://localhost:${PORT + index}`,

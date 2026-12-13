@@ -1,11 +1,11 @@
-/// <reference types="vitest" />
+/// <reference types="vitest/config" />
 import { resolve } from "path";
 
 import preact from "@preact/preset-vite";
+import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import moduleList from "vite-plugin-module-list";
-import tsconfigPaths from "vite-tsconfig-paths";
 
 const { TARGET = "preact" } = process.env;
 
@@ -13,11 +13,14 @@ export default defineConfig({
   build: {
     outDir: "dist/demo",
   },
-  // Each library gets its own dependency cache, so that both demos can be served at the same time
+  // Sets the dependency cache for each library so that both demos can be served at the same time
   cacheDir: resolve("node_modules/.vite", TARGET),
   clearScreen: false,
   define: {
     TARGET: JSON.stringify(TARGET),
+  },
+  optimizeDeps: {
+    entries: ["index.html"],
   },
   plugins: [
     moduleList({
@@ -60,18 +63,16 @@ export default defineConfig({
       outputPath: resolve("src/tools.ts"),
       rootPath: resolve("src/tools"),
     }),
-    tsconfigPaths({
-      projects: [`./tsconfig.${TARGET}.json`],
-    }),
-    // The React plugin only overrides the `jsxImportSource` of `tsconfig.json`, which is Preact, when it is set explicitly
-    TARGET === "preact" ? preact() : react({ jsxImportSource: "react" }),
+    tailwindcss(),
+    TARGET === "preact" ? preact() : react(),
   ],
   resolve: {
-    // Prevents duplicate copies of the JSX library, for instance when `realue` is linked locally
-    dedupe: ["preact", "react", "react-dom"],
+    // Resolves the `#` aliases with the paths of the TypeScript configuration set below
+    tsconfigPaths: true,
   },
   test: {
-    // Leaves the Playwright specs in `tests/` to Playwright
     include: ["lib/**/*.test.{ts,tsx}", "src/**/*.test.{ts,tsx}"],
   },
+  // Configures the `#` aliases to its adapters, and sets the `jsxImportSource` based on the JSX library
+  tsconfig: `tsconfig.${TARGET}.json`,
 });

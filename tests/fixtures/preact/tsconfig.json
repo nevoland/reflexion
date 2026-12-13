@@ -8,7 +8,7 @@
     "jsxImportSource": "preact",
     "strict": true,
     "noEmit": true,
-    "types": []
+    "types": ["vite/client"]
   },
   "include": ["main.tsx"]
 }

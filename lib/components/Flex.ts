@@ -4,7 +4,7 @@ import { getGlobal } from "@nevoland/get-global";
 import { clsx } from "clsx";
 
 import type { Element, HTMLAttributes } from "../dependencies/types";
-import { createElement as h, toChildArray } from "../dependencies.js";
+import { createElement, toChildArray } from "../dependencies.js";
 import { flex } from "../tools/flex.js";
 import { merge } from "../tools/merge.js";
 import type { ElementFromTag, FlexProps, FlexableComponent } from "../types";
@@ -63,7 +63,7 @@ function Flex<C extends FlexableComponent>({
     direction ?? (align === undefined ? undefined : "horizontal");
   const currentAlign =
     align ?? (direction !== undefined ? "top-left" : undefined);
-  return h(
+  return createElement(
     Component,
     {
       className: clsx(

@@ -1,19 +1,8 @@
-/* eslint-disable no-irregular-whitespace */
 import { clsx } from "clsx";
 
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useResizeEffect,
-  useState,
-} from "../lib/dependencies.js";
-import {
-  Flex,
-  Scroll,
-  type ScrollContentProps,
-  Scroller,
-} from "../lib/main.js";
+import { Flex } from "../lib/main.js";
+
+import { useEffect, useRef, useState } from "#dependencies";
 
 function TableHeaderList({ value }: { value: number }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -139,62 +128,11 @@ function Table({ class: className }: { class?: string }) {
   );
 }
 
-function CustomScrollContent({
-  top,
-  left,
-  children,
-  contentHeight,
-  contentWidth,
-  onChangeContentSize,
-}: ScrollContentProps) {
-  const { 0: node, 1: setNode } = useState<HTMLElement | null>(null);
-
-  const onContentResize = useCallback(() => {
-    const element = node?.firstElementChild;
-    if (element == null) {
-      return;
-    }
-    onChangeContentSize({
-      height: contentHeight ?? element.clientHeight,
-      width: contentWidth ?? element.clientWidth,
-    });
-  }, [node, contentHeight, contentWidth]);
-
-  useResizeEffect(node?.firstElementChild, onContentResize);
-
-  return (
-    <Flex
-      class="Scroll-content bg-teal-500"
-      height="fill"
-      maxHeight="fill"
-      overflow="hidden"
-      ref={setNode}
-      width="fill"
-    >
-      <Flex width={400}>
-        {left} / {top}
-        <br />
-        Out of {contentWidth} / {contentHeight}
-        <br />
-        <div className="relative">
-          <div
-            className="absolute"
-            style={{ top: `${top}px`, left: `${left}px` }}
-          >
-            {children}
-          </div>
-        </div>
-      </Flex>
-    </Flex>
-  );
-}
-
 export function App() {
-  const [scroll, setScroll] = useState({ left: 0, top: 0 });
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const flexRef = useRef<HTMLElement>(null);
   useEffect(() => {
-    // Lets the browser tests check that `Scroll` forwards its ref to its root element
-    (globalThis as { scrollRef?: unknown }).scrollRef = scrollRef;
+    // Lets the browser tests check that `Flex` forwards its ref to its root element
+    (globalThis as { flexRef?: unknown }).flexRef = flexRef;
   }, []);
 
   return (
@@ -212,94 +150,66 @@ export function App() {
         </Flex>
       </Flex>
       <Flex direction="horizontal" height="fill" width="fill">
-        <Scroll
+        <Flex
+          Component="section"
           className="b"
-          data-testid="text-scroll"
+          data-testid="flex"
+          direction="vertical"
+          gap={8}
           height="fill"
           noShrink
-          ref={scrollRef}
+          ref={flexRef}
           width={220}
         >
-          <div className="p-2" style={{ width: "600px", height: "3000px" }}>
-            Lorem ipsum officia ullamco enim et in sint pariatur et occaecat
-            cillum deserunt incididunt qui dolor occaecat dolore ut id ut ut
-            elit minim ut sed dolore tempor in ut ad velit adipisicing dolore
-            nostrud minim veniam sit sit ex incididunt dolore magna in
-            incididunt id nostrud dolor ut irure proident deserunt cillum
-            reprehenderit velit occaecat magna commodo sunt pariatur do nostrud
-            culpa proident et ut labore nulla magna est quis ut enim laborum.
-            Lorem ipsum officia ullamco enim et in sint pariatur et occaecat
-            cillum deserunt incididunt qui dolor occaecat dolore ut id ut ut
-            elit minim ut sed dolore tempor in ut ad velit adipisicing dolore
-            nostrud minim veniam sit sit ex incididunt dolore magna in
-            incididunt id nostrud dolor ut irure proident deserunt cillum
-            reprehenderit velit occaecat magna commodo sunt pariatur do nostrud
-            culpa proident et ut labore nulla magna est quis ut enim laborum.
-            Lorem ipsum officia ullamco enim et in sint pariatur et occaecat
-            cillum deserunt incididunt qui dolor occaecat dolore ut id ut ut
-            elit minim ut sed dolore tempor in ut ad velit adipisicing dolore
-            nostrud minim veniam sit sit ex incididunt dolore magna in
-            incididunt id nostrud dolor ut irure proident deserunt cillum
-            reprehenderit velit occaecat magna commodo sunt pariatur do nostrud
-            culpa proident et ut labore nulla magna est quis ut enim laborum.
-            Lorem ipsum officia ullamco enim et in sint pariatur et occaecat
-            cillum deserunt incididunt qui dolor occaecat dolore ut id ut ut
-            elit minim ut sed dolore tempor in ut ad velit adipisicing dolore
-            nostrud minim veniam sit sit ex incididunt dolore magna in
-            incididunt id nostrud dolor ut irure proident deserunt cillum
-            reprehenderit velit occaecat magna commodo sunt pariatur do nostrud
-            culpa proident et ut labore nulla magna est quis ut enim laborum.
-            Lorem ipsum officia ullamco enim et in sint pariatur et occaecat
-            cillum deserunt incididunt qui dolor occaecat dolore ut id ut ut
-            elit minim ut sed dolore tempor in ut ad velit adipisicing dolore
-            nostrud minim veniam sit sit ex incididunt dolore magna in
-            incididunt id nostrud dolor ut irure proident deserunt cillum
-            reprehenderit velit occaecat magna commodo sunt pariatur do nostrud
-            culpa proident et ut labore nulla magna est quis ut enim laborum.
-          </div>
-        </Scroll>
-        <Scroll class="b" height="fill" noShrink width={220}>
-          <div>
-            <button
-              className="m-1 block border"
-              onClick={() => {
-                setScroll({ left: 0, top: 0 });
-              }}
-            >
-              0
-            </button>
-            <button
-              className="m-1 block border"
-              onClick={() => {
-                setScroll({ left: 0, top: 500_000_000_000 });
-              }}
-            >
-              500 000 000 000
-            </button>
-            <button
-              className="m-1 block border"
-              onClick={() => {
-                setScroll({ left: 0, top: 5_000_000_000_000 });
-              }}
-            >
-              5 000 000 000 000
-            </button>
-          </div>
-        </Scroll>
-        <Scroll
-          ScrollContent={CustomScrollContent}
-          Scroller={Scroller}
-          class="b"
-          contentHeight={1_000_000_000_000}
-          // contentWidth={4000}
-          height="fill"
-          noShrink
-          onChange={setScroll}
-          value={scroll}
-          width={220}
-        >
-          <div>Custom.</div>
-        </Scroll>
+          <Flex
+            align="center"
+            data-testid="flex-header"
+            height={100}
+            width="fill"
+          >
+            Header
+          </Flex>
+          <Flex data-testid="flex-body" height="fill" scroll width="fill">
+            <div className="p-2" style={{ width: "600px", height: "3000px" }}>
+              Lorem ipsum officia ullamco enim et in sint pariatur et occaecat
+              cillum deserunt incididunt qui dolor occaecat dolore ut id ut ut
+              elit minim ut sed dolore tempor in ut ad velit adipisicing dolore
+              nostrud minim veniam sit sit ex incididunt dolore magna in
+              incididunt id nostrud dolor ut irure proident deserunt cillum
+              reprehenderit velit occaecat magna commodo sunt pariatur do
+              nostrud culpa proident et ut labore nulla magna est quis ut enim
+              laborum. Lorem ipsum officia ullamco enim et in sint pariatur et
+              occaecat cillum deserunt incididunt qui dolor occaecat dolore ut
+              id ut ut elit minim ut sed dolore tempor in ut ad velit
+              adipisicing dolore nostrud minim veniam sit sit ex incididunt
+              dolore magna in incididunt id nostrud dolor ut irure proident
+              deserunt cillum reprehenderit velit occaecat magna commodo sunt
+              pariatur do nostrud culpa proident et ut labore nulla magna est
+              quis ut enim laborum. Lorem ipsum officia ullamco enim et in sint
+              pariatur et occaecat cillum deserunt incididunt qui dolor occaecat
+              dolore ut id ut ut elit minim ut sed dolore tempor in ut ad velit
+              adipisicing dolore nostrud minim veniam sit sit ex incididunt
+              dolore magna in incididunt id nostrud dolor ut irure proident
+              deserunt cillum reprehenderit velit occaecat magna commodo sunt
+              pariatur do nostrud culpa proident et ut labore nulla magna est
+              quis ut enim laborum. Lorem ipsum officia ullamco enim et in sint
+              pariatur et occaecat cillum deserunt incididunt qui dolor occaecat
+              dolore ut id ut ut elit minim ut sed dolore tempor in ut ad velit
+              adipisicing dolore nostrud minim veniam sit sit ex incididunt
+              dolore magna in incididunt id nostrud dolor ut irure proident
+              deserunt cillum reprehenderit velit occaecat magna commodo sunt
+              pariatur do nostrud culpa proident et ut labore nulla magna est
+              quis ut enim laborum. Lorem ipsum officia ullamco enim et in sint
+              pariatur et occaecat cillum deserunt incididunt qui dolor occaecat
+              dolore ut id ut ut elit minim ut sed dolore tempor in ut ad velit
+              adipisicing dolore nostrud minim veniam sit sit ex incididunt
+              dolore magna in incididunt id nostrud dolor ut irure proident
+              deserunt cillum reprehenderit velit occaecat magna commodo sunt
+              pariatur do nostrud culpa proident et ut labore nulla magna est
+              quis ut enim laborum.
+            </div>
+          </Flex>
+        </Flex>
         <Flex class="relative" direction="vertical" height="fill" width="fill">
           <Table class="absolute inset-0" />
         </Flex>

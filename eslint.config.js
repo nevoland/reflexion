@@ -1,11 +1,16 @@
+import { join } from "node:path";
+
 import jsConfig from "@eslint/js";
+import reactPlugin from "@eslint-react/eslint-plugin";
+import stylisticPlugin from "@stylistic/eslint-plugin";
 import parser from "@typescript-eslint/parser";
+import vitestPlugin from "@vitest/eslint-plugin";
 import prettierConfig from "eslint-config-prettier";
-import importPlugin from "eslint-plugin-import";
-import reactPlugin from "eslint-plugin-react";
+import importPlugin from "eslint-plugin-import-x";
+import perfectionistPlugin from "eslint-plugin-perfectionist";
+import { Alphabet } from "eslint-plugin-perfectionist/alphabet";
 import sortkeysPlugin from "eslint-plugin-sort-keys";
 import tailwindcssPlugin from "eslint-plugin-tailwindcss";
-import vitestPlugin from "eslint-plugin-vitest";
 
 /**
  * List of global variables or types.
@@ -17,14 +22,23 @@ const GLOBAL_NAME_LIST = [
   "HTMLDivElement",
   "HTMLElementTagNameMap",
   "SVGElementTagNameMap",
-  "ScrollToOptions",
   "HTMLElement",
   "EventTarget",
-  "WheelEvent",
-  "UIEvent",
 ];
 
-/** @type { import("eslint").Linter.FlatConfig[] } */
+/**
+ * Characters in the order of their codes, so that JSX props sort with uppercase names first, as `react/jsx-sort-props` did.
+ */
+const CHARACTER_CODE_ALPHABET = Alphabet.generateRecommendedAlphabet()
+  .sortByCharCodeAt()
+  .getCharacters();
+
+/**
+ * Settings of the TypeScript configuration of `eslint-plugin-import-x`.
+ */
+const IMPORT_SETTINGS = importPlugin.flatConfigs.typescript.settings;
+
+/** @type { import("eslint").Linter.Config[] } */
 export default [
   {
     ignores: ["**/dist/**"],
@@ -47,14 +61,16 @@ export default [
       },
     },
     plugins: {
-      import: importPlugin,
-      react: reactPlugin,
+      "@eslint-react": reactPlugin,
+      "@stylistic": stylisticPlugin,
+      "import-x": importPlugin,
+      perfectionist: perfectionistPlugin,
       sortkeys: sortkeysPlugin,
       tailwindcss: tailwindcssPlugin,
     },
     rules: {
       ...jsConfig.configs.recommended.rules,
-      ...importPlugin.configs.typescript.rules,
+      ...importPlugin.flatConfigs.typescript.rules,
       ...tailwindcssPlugin.configs.recommended.rules,
       ...prettierConfig.rules,
       "arrow-body-style": ["error", "as-needed"],
@@ -96,9 +112,19 @@ export default [
           properties: "never",
         },
       ],
-      "import/extensions": ["error", "always", { ignorePackages: true }],
-      "import/no-duplicates": "error",
-      "import/order": [
+      // Intrinsic elements take the property names of React, such as `className`, which Preact supports as well
+      "@eslint-react/dom-no-unknown-property": "error",
+      "@stylistic/jsx-curly-brace-presence": [
+        "error",
+        {
+          children: "ignore",
+          props: "never",
+        },
+      ],
+      "@stylistic/jsx-shorthand-boolean": "error",
+      "import-x/extensions": ["error", "always", { ignorePackages: true }],
+      "import-x/no-duplicates": "error",
+      "import-x/order": [
         "error",
         {
           alphabetize: {
@@ -133,6 +159,14 @@ export default [
       "no-unused-vars": "off",
       "no-var": "error",
       "object-shorthand": ["error", "properties"],
+      "perfectionist/sort-jsx-props": [
+        "error",
+        {
+          alphabet: CHARACTER_CODE_ALPHABET,
+          ignoreCase: false,
+          type: "custom",
+        },
+      ],
       "prefer-arrow-callback": ["error", { allowNamedFunctions: true }],
       "prefer-const": "error",
       "prettier/prettier": "off",
@@ -144,18 +178,6 @@ export default [
           avoidEscape: true,
         },
       ],
-      "react/jsx-boolean-value": "error",
-      "react/jsx-curly-brace-presence": [
-        "error",
-        {
-          children: "ignore",
-          props: "never",
-        },
-      ],
-      "react/jsx-key": "off",
-      "react/jsx-sort-props": "error",
-      // Intrinsic elements take the property names of React, such as `className`, which Preact supports as well
-      "react/no-unknown-property": "error",
       "sort-imports": [
         "error",
         {
@@ -185,16 +207,18 @@ export default [
       "tailwindcss/no-custom-classname": "off",
     },
     settings: {
-      ...importPlugin.configs.typescript.settings,
-      "import/external-module-folders": [
-        ...importPlugin.configs.typescript.settings[
-          "import/external-module-folders"
-        ],
+      "import-x/extensions": IMPORT_SETTINGS["import-x/extensions"],
+      "import-x/external-module-folders": [
+        ...IMPORT_SETTINGS["import-x/external-module-folders"],
         // The fixture apps import the packed package from there
         "tests/fixtures/node_modules",
       ],
-      react: {
-        version: "detect",
+      "import-x/parsers": IMPORT_SETTINGS["import-x/parsers"],
+      // Resolves modules as Node does, like `eslint-plugin-import` did, instead of through the TypeScript resolver package that the TypeScript configuration expects
+      "import-x/resolver-next": [importPlugin.createNodeResolver()],
+      tailwindcss: {
+        // Resolves from this file, because the plugin resolves relative paths from the nearest package, which differs for the fixture apps
+        cssConfigPath: join(import.meta.dirname, "src", "main.css"),
       },
     },
   },

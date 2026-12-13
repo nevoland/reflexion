@@ -1,4 +1,4 @@
-import type { ComponentChildren } from "../../lib/dependencies/types";
+import type { ComponentChildren } from "#dependencies";
 
 export type TextProps = {
   children: ComponentChildren;

@@ -2,7 +2,7 @@
 
 import { StrictMode, createRef } from "react";
 import { createRoot } from "react-dom/client";
-import { Flex, Scroll } from "reflexion/react";
+import { Flex } from "reflexion/react";
 
 import "reflexion/dist/main.css";
 import "../fixture.css";
@@ -17,20 +17,28 @@ export function checkTypes() {
   return <Flex direction="diagonal" />;
 }
 
-const scrollRef = createRef<HTMLDivElement>();
-// Lets the browser tests check that `Scroll` forwards its ref to its root element
-(globalThis as { scrollRef?: unknown }).scrollRef = scrollRef;
+const flexRef = createRef<HTMLElement>();
+// Lets the browser tests check that `Flex` forwards its ref to its root element
+(globalThis as { flexRef?: unknown }).flexRef = flexRef;
 
 createRoot(document.getElementById("app")!).render(
   <StrictMode>
-    <Scroll
+    <Flex
+      Component="section"
       className="b"
-      data-testid="text-scroll"
+      data-testid="flex"
+      direction="vertical"
+      gap={8}
       height={300}
-      ref={scrollRef}
+      ref={flexRef}
       width={220}
     >
-      <div style={{ height: "3000px", width: "600px" }}>Content</div>
-    </Scroll>
+      <Flex data-testid="flex-header" height={100} width="fill">
+        Header
+      </Flex>
+      <Flex data-testid="flex-body" height="fill" scroll width="fill">
+        <div style={{ height: "3000px", width: "600px" }}>Content</div>
+      </Flex>
+    </Flex>
   </StrictMode>,
 );
