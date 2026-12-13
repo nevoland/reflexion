@@ -9,6 +9,10 @@
       "types": "./dist/main.d.ts",
       "import": "./dist/main.js"
     },
+    "./react": {
+      "types": "./dist/react/main.d.ts",
+      "import": "./dist/react/main.js"
+    },
     "./dist/*": {
       "import": "./dist/*",
       "require": "./dist/*"
@@ -31,23 +35,39 @@
     "doc/",
     "!doc/.nojekyll"
   ],
+  "imports": {
+    "#lib": "./lib/main.ts",
+    "#lib/*": "./lib/*",
+    "#main.css": {
+      "development": "./src/client/main.dev.css",
+      "test": "./src/client/main.dev.css",
+      "default": "./src/client/main.css"
+    }
+  },
   "scripts": {
     "dev": "vite",
-    "dev:test": "vitest --update",
-    "dev:build": "tsc --watch --project tsconfig.package.json",
-    "test": "npm run lint && npm run format && vitest run",
-    "build": "rm -rf dist; tsc --project tsconfig.package.json && cp lib/main.css dist/",
-    "build:doc": "typedoc --tsconfig tsconfig.package.json",
-    "build:doc:save": "typedoc --tsconfig tsconfig.package.json && git add -A && git commit -a -m 'Update doc'",
-    "build:demo": "vite build",
-    "prepare": "npm run build",
+    "dev:react": "TARGET=react vite",
+    "dev:test": "vitest --update --root=./",
+    "dev:build": "tsc --watch --project tsconfig.package.preact.json & tsc-alias --watch --project tsconfig.package.preact.json",
+    "test": "npm run lint && npm run format && vitest run --root=./",
+    "test:browser": "playwright test",
+    "test:package": "node scripts/pack-fixtures.js && tsc --project tests/fixtures/preact && tsc --project tests/fixtures/react && playwright test --config playwright.package.config.ts",
+    "test:types": "tsc --project tsconfig.preact.json && tsc --project tsconfig.react.json",
+    "build:lib": "rm -rf dist && npm run build:preact && npm run build:react && cp lib/main.css dist/",
+    "build:preact": "tsc --project tsconfig.package.preact.json && tsc-alias --project tsconfig.package.preact.json",
+    "build:react": "tsc --project tsconfig.package.react.json && tsc-alias --project tsconfig.package.react.json",
+    "build:doc": "npm exec --yes --package=typescript@5.9.2 --package=typedoc@0.28.20 --package=typedoc-plugin-markdown@4.12.0 -- typedoc",
+    "build:doc:save": "npm run build:doc && git add -A && git commit -a -m 'Update doc'",
+    "build:app": "vite build",
+    "check:package": "publint && attw --pack . --profile esm-only --ignore-rules internal-resolution-error && node scripts/check-dist.js",
+    "prepare": "npm run build:lib",
+    "prepublishOnly": "npm test && npm run build:lib && npm run check:package",
     "start": "vite preview",
-    "format": "prettier --check './**/*.{css,scss,md,mdx,json,tsx,ts,jsx,js}'",
-    "format:fix": "prettier --write './**/*.{css,scss,md,mdx,json,tsx,ts,jsx,js}'",
-    "lint": "npm run lint:ts",
-    "lint:fix": "npm run lint:ts:fix",
-    "lint:ts": "eslint .",
-    "lint:ts:fix": "eslint --fix .",
+    "format": "oxfmt --check",
+    "format:fix": "oxfmt",
+    "lint": "oxlint && npm run test:types",
+    "lint:fix": "oxlint --fix && oxfmt",
+    "release:init": "npm publish --access=public",
     "release:patch": "npm version patch && git push origin --follow-tags && npm publish",
     "release:minor": "npm version minor && git push origin --follow-tags && npm publish",
     "release:major": "npm version major && git push origin --follow-tags && npm publish",
@@ -55,36 +75,48 @@
     "release:beta": "npm version prerelease --preid=beta && git push origin --follow-tags && npm publish --tag=next"
   },
   "devDependencies": {
-    "@eslint/js": "^8.53.0",
-    "@preact/preset-vite": "^2.10.0",
-    "@types/eslint": "^8.44.6",
-    "@types/node": "^20.8.10",
-    "@typescript-eslint/parser": "^6.9.1",
-    "autoprefixer": "^10.4.16",
-    "cssnano": "^6.0.1",
-    "eslint": "^8.53.0",
-    "eslint-config-preact": "^1.5.0",
-    "eslint-config-prettier": "^9.0.0",
-    "eslint-plugin-import": "^2.29.0",
-    "eslint-plugin-inferno": "^7.33.2",
-    "eslint-plugin-sort-keys": "^2.3.5",
-    "eslint-plugin-tailwindcss": "^3.13.0",
-    "eslint-plugin-vitest": "^0.3.9",
-    "postcss": "^8.4.31",
-    "postcss-pseudo-classes": "^0.2.1",
-    "preact": "^10.25.4",
-    "prettier": "^3.0.3",
-    "prettier-plugin-tailwindcss": "^0.5.6",
-    "tailwindcss": "^3.3.5",
-    "typedoc": "^0.25.3",
-    "typedoc-plugin-markdown": "^3.17.0",
-    "typescript": "^5.2.2",
-    "vite": "^4.5.0",
-    "vite-plugin-module-list": "^2.1.0",
-    "vitest": "^0.34.6"
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@playwright/test": "^1.66.0",
+    "@preact/preset-vite": "^2.10.6",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "preact": "^11.3.0",
+    "publint": "^0.3.25",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "tsc-alias": "^1.9.12",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vite-plugin-module-list": "^3.0.0",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@nevoland/get-global": "^2.0.2",
-    "clsx": "^2.0.0"
+    "@nevoland/get-global": "^2.1.0",
+    "clsx": "^2.1.1"
+  },
+  "peerDependencies": {
+    "@types/react": ">=19.0.0",
+    "preact": ">=11.0.0",
+    "react": ">=19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@types/react": {
+      "optional": true
+    },
+    "preact": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
+  },
+  "overrides": {
+    "preact": "$preact"
   }
 }

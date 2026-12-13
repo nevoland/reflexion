@@ -1,11 +1,4 @@
 {
-  "compilerOptions": {
-    "jsx": "preserve",
-    "jsxImportSource": "preact",
-    "jsxFactory": "h",
-    "jsxFragmentFactory": "Fragment"
-  },
-  "include": ["src", "lib"],
-  "references": [{ "path": "./tsconfig.node.json" }],
-  "extends": ["./tsconfig.base.json"]
+  "extends": "./tsconfig.preact.json",
+  "references": [{ "path": "./tsconfig.node.json" }]
 }

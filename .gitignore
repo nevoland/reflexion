@@ -1,10 +1,11 @@
-# Logs
+# Logs and build artefacts
 logs
 *.log
 npm-debug.log*
 node_modules
 dist
-dist-ssr
+public
+vite
 *.local
 
 # Editor directories and files
@@ -16,3 +17,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Playwright
+test-results
+playwright-report

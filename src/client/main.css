@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+@import "../../lib/main.css";
+
+/* Applies the dark variants within the `dark` class, which `src/client/main.tsx` sets on the body to follow the system appearance */
+@custom-variant dark (&:where(.dark, .dark *));
+
+html,
+body,
+#app {
+  height: 100%;
+
+  @apply text-black dark:text-gray-300;
+}
+
+.a {
+  @apply bg-blue-300 dark:bg-blue-950;
+}
+
+.b {
+  @apply bg-green-200 dark:bg-green-950;
+}
+
+.c {
+  @apply bg-red-300 dark:bg-red-950;
+}
+
+.d {
+  @apply bg-purple-300 dark:bg-purple-900;
+}
+
+.e {
+  @apply bg-yellow-300 dark:bg-yellow-900;
+}
