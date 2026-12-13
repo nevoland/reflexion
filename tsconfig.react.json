@@ -5,15 +5,15 @@
     "paths": {
       "#adapter": ["./lib/dependencies/react.ts"],
       "#adapter/types": ["./lib/dependencies/types/react.ts"],
-      "#render": ["./src/render/react.ts"],
-      "#dependencies": ["./src/dependencies/react.ts"]
+      "#render": ["./src/client/render/react.ts"],
+      "#dependencies": ["./src/client/dependencies/react.ts"]
     }
   },
   "include": ["src", "lib"],
   "exclude": [
     "lib/dependencies/preact.ts",
     "lib/dependencies/types/preact.ts",
-    "src/render/preact.ts",
-    "src/dependencies/preact.ts"
+    "src/client/render/preact.ts",
+    "src/client/dependencies/preact.ts"
   ]
 }

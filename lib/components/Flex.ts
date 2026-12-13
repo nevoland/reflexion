@@ -3,8 +3,8 @@
 import { getGlobal } from "@nevoland/get-global";
 import { clsx } from "clsx";
 
-import type { Element, HTMLAttributes } from "../dependencies/types";
 import { createElement, toChildArray } from "../dependencies.js";
+import type { Element, HTMLAttributes } from "../dependencies/types";
 import { flex } from "../tools/flex.js";
 import { merge } from "../tools/merge.js";
 import type { ElementFromTag, FlexProps, FlexableComponent } from "../types";

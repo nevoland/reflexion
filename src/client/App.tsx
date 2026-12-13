@@ -1,8 +1,7 @@
 import { clsx } from "clsx";
 
-import { Flex } from "../lib/main.js";
-
 import { useEffect, useRef, useState } from "#dependencies";
+import { Flex } from "#lib";
 
 function TableHeaderList({ value }: { value: number }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -170,7 +169,7 @@ export function App() {
             Header
           </Flex>
           <Flex data-testid="flex-body" height="fill" scroll width="fill">
-            <div className="p-2" style={{ width: "600px", height: "3000px" }}>
+            <div className="p-2" style={{ height: "3000px", width: "600px" }}>
               Lorem ipsum officia ullamco enim et in sint pariatur et occaecat
               cillum deserunt incididunt qui dolor occaecat dolore ut id ut ut
               elit minim ut sed dolore tempor in ut ad velit adipisicing dolore

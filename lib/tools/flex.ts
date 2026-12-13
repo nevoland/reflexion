@@ -1,6 +1,5 @@
 import type { CSSProperties } from "../dependencies/types";
 import type { Dimension, Direction, Gap, Location } from "../types";
-
 import { adjustGap } from "./adjustGap.js";
 import { alignFlex } from "./alignFlex.js";
 import { flexDirection } from "./flexDirection.js";
@@ -29,8 +28,18 @@ export function flex(
     display: direction === undefined ? undefined : "flex",
     flexDirection:
       direction === undefined ? undefined : flexDirection(direction),
-    flexWrap: wrap ? "wrap" : "nowrap",
     flexShrink: noShrink ? 0 : undefined,
+    flexWrap: wrap ? "wrap" : "nowrap",
+    height:
+      height === "fill"
+        ? undefined
+        : height === "hug"
+          ? "fit-content"
+          : cssLength(height),
+    maxHeight: sizeFromDimension(maxHeight),
+    maxWidth: sizeFromDimension(maxWidth),
+    minHeight: sizeFromDimension(minHeight),
+    minWidth: sizeFromDimension(minWidth),
     overflow,
     width:
       width === "fill"
@@ -38,16 +47,6 @@ export function flex(
         : width === "hug"
           ? "fit-content"
           : cssLength(width),
-    minWidth: sizeFromDimension(minWidth),
-    maxWidth: sizeFromDimension(maxWidth),
-    height:
-      height === "fill"
-        ? undefined
-        : height === "hug"
-          ? "fit-content"
-          : cssLength(height),
-    minHeight: sizeFromDimension(minHeight),
-    maxHeight: sizeFromDimension(maxHeight),
   };
 }
 

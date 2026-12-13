@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
-@import "../lib/main.css";
+@import "../../lib/main.css";
 
-/* Applies the dark variants within the `dark` class, which `src/main.tsx` sets on the body to follow the system appearance */
+/* Applies the dark variants within the `dark` class, which `src/client/main.tsx` sets on the body to follow the system appearance */
 @custom-variant dark (&:where(.dark, .dark *));
 
 html,

@@ -1,5 +1,4 @@
 import type { CSSProperties, Ref } from "../dependencies/types";
-
 import type { Dimension } from "./Dimension";
 import type { Direction } from "./Direction";
 import type { ElementFromTag } from "./ElementFromTag";

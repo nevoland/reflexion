@@ -68,6 +68,12 @@ Preact and React are optional peer dependencies, without upper bound: Reflexion 
 
 ## Development
 
+Set up the project with:
+
+- `nvm install`
+- `npm install`
+- Install the Oxc extension in your editor to format and fix files on save: the recommended extensions in VS Code, or [Oxc](https://zed.dev/extensions/oxc) in Zed
+
 The demo app runs with either JSX library:
 
 ```bash

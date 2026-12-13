@@ -9,6 +9,7 @@
     "noErrorTruncation": true,
     "pretty": true,
 
+    "erasableSyntaxOnly": true,
     "moduleResolution": "Bundler",
     "allowImportingTsExtensions": true,
     "resolveJsonModule": true,

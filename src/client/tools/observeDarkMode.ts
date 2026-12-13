@@ -2,7 +2,7 @@ import { getGlobal } from "@nevoland/get-global";
 
 export function observeDarkMode(callback: (isDark: boolean) => void) {
   const darkMode = getGlobal().matchMedia?.("(prefers-color-scheme: dark)");
-  if (darkMode == null) {
+  if (!darkMode) {
     return;
   }
   const observer = (event: MediaQueryListEvent) => callback(event.matches);

@@ -19,11 +19,11 @@ test("adds the pixel unit to numeric lengths", () => {
     ),
   ).toMatchObject({
     gap: "8px",
-    width: "220px",
-    minWidth: "100px",
-    maxWidth: "50%",
     height: "300px",
-    minHeight: "100%",
     maxHeight: "fit-content",
+    maxWidth: "50%",
+    minHeight: "100%",
+    minWidth: "100px",
+    width: "220px",
   });
 });
