@@ -9,6 +9,10 @@
 - Sets all necessary Flexbox parameters to enable scrolling
 - Works with Preact and React, through an entry point for each
 
+## Demo
+
+The demo is published on GitHub Pages at [nevoland.github.io/reflexion](https://nevoland.github.io/reflexion/).
+
 ## Usage
 
 The components are exported through an ES6 module, with an entry point for each JSX library:
@@ -66,32 +70,19 @@ npm install reflexion react
 
 Preact and React are optional peer dependencies, without upper bound: Reflexion works with Preact 11 or later, and with React 19 or later, the first versions that pass `ref` to function components as a regular prop. With TypeScript, React apps also need `@types/react` 19 or later.
 
-## Development
-
-Set up the project with:
-
-- `nvm install`
-- `npm install`
-- Install the Oxc extension in your editor to format and fix files on save: the recommended extensions in VS Code, or [Oxc](https://zed.dev/extensions/oxc) in Zed
-
-The demo app runs with either JSX library:
-
-```bash
-# With Preact
-npm run dev
-# With React
-npm run dev:react
-```
-
-The browser tests use [Playwright](https://playwright.dev), whose Chromium build must be installed once with `npx playwright install chromium`:
-
-```bash
-# Tests the demo with each JSX library
-npm run test:browser
-# Tests the packed package in a Preact app and in a React app
-npm run test:package
-```
-
 ## Documentation
 
 Documentation is generated [here](doc/README.md).
+
+## Repository variables
+
+The workflows read these variables:
+
+- `BOT_CLIENT_ID`: Client identifier of the `nevoland` GitHub App, stored with its `BOT_PRIVATE_KEY` secret by `setup-github --bots` (see [Bots](https://github.com/nevoland/setup-github#bots)). Without it, Dependabot updates don't merge on their own, "Update Node" doesn't run, and releases use the workflow's token.
+- `PACKAGE_REGISTRY`: Address of the registry that releases publish the package to: `https://registry.npmjs.org`. Unset by default, which turns [releases](CONTRIBUTING.md#automatic-release) off. Releases also need the `NPM_TOKEN` secret, unless "Publish release" is a trusted publisher of the package (see [Repository setup](CONTRIBUTING.md#repository-setup)).
+
+Set `PACKAGE_REGISTRY` in the [`variables`](https://github.com/nevoland/setup-github#repository-settings) of `.github/repository-settings.json`, then run `npm run setup:github`: it deletes the repository variables that the file doesn't list, apart from the credentials of bots.
+
+## Contributing
+
+[CONTRIBUTING.md](CONTRIBUTING.md) describes how to set up, test and release this project, and the conventions its code follows.
