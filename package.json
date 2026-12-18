@@ -1,7 +1,7 @@
 {
   "name": "reflexion",
-  "private": false,
-  "version": "3.0.0-alpha.6",
+  "private": true,
+  "version": "0.0.0",
   "type": "module",
   "main": "./dist/main.js",
   "exports": {
@@ -22,13 +22,13 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/nevoland/reflexion.git"
+    "url": "git+https://github.com/nevoland/reflexion.git"
   },
   "files": [
     "dist",
     "lib",
     "!lib/old",
-    "!lib/**/*.test.ts?",
+    "!lib/**/*.test.*",
     "!src",
     "!src/old",
     "README.md",
@@ -37,7 +37,6 @@
   ],
   "imports": {
     "#lib": "./lib/main.ts",
-    "#lib/*": "./lib/*",
     "#main.css": {
       "development": "./src/client/main.dev.css",
       "test": "./src/client/main.dev.css",
@@ -49,30 +48,29 @@
     "dev:react": "TARGET=react vite",
     "dev:test": "vitest --update --root=./",
     "dev:build": "tsc --watch --project tsconfig.package.preact.json & tsc-alias --watch --project tsconfig.package.preact.json",
-    "test": "npm run lint && npm run format && vitest run --root=./",
+    "test": "npm run lint && npm run format && npm run test:unit:coverage",
+    "test:unit": "vitest run --root=./",
+    "test:unit:coverage": "vitest run --root=./ --coverage",
     "test:browser": "playwright test",
     "test:package": "node scripts/pack-fixtures.js && tsc --project tests/fixtures/preact && tsc --project tests/fixtures/react && playwright test --config playwright.package.config.ts",
-    "test:types": "tsc --project tsconfig.preact.json && tsc --project tsconfig.react.json",
+    "test:types": "tsc --project tsconfig.preact.json && tsc --project tsconfig.react.json && tsc --noEmit --project tsconfig.package.preact.json && tsc --noEmit --project tsconfig.package.react.json",
     "build:lib": "rm -rf dist && npm run build:preact && npm run build:react && cp lib/main.css dist/",
-    "build:preact": "tsc --project tsconfig.package.preact.json && tsc-alias --project tsconfig.package.preact.json",
-    "build:react": "tsc --project tsconfig.package.react.json && tsc-alias --project tsconfig.package.react.json",
+    "build:preact": "tsc --noCheck --project tsconfig.package.preact.json && tsc-alias --project tsconfig.package.preact.json",
+    "build:react": "tsc --noCheck --project tsconfig.package.react.json && tsc-alias --project tsconfig.package.react.json",
     "build:doc": "npm exec --yes --package=typescript@5.9.2 --package=typedoc@0.28.20 --package=typedoc-plugin-markdown@4.12.0 -- typedoc",
     "build:doc:save": "npm run build:doc && git add -A && git commit -a -m 'Update doc'",
     "build:app": "vite build",
     "check:package": "publint && attw --pack . --profile esm-only --ignore-rules internal-resolution-error && node scripts/check-dist.js",
     "prepare": "npm run build:lib",
-    "prepublishOnly": "npm test && npm run build:lib && npm run check:package",
     "start": "vite preview",
     "format": "oxfmt --check",
     "format:fix": "oxfmt",
     "lint": "oxlint && npm run test:types",
     "lint:fix": "oxlint --fix && oxfmt",
-    "release:init": "npm publish --access=public",
-    "release:patch": "npm version patch && git push origin --follow-tags && npm publish",
-    "release:minor": "npm version minor && git push origin --follow-tags && npm publish",
-    "release:major": "npm version major && git push origin --follow-tags && npm publish",
-    "release:alpha": "npm version prerelease --preid=alpha && git push origin --follow-tags && npm publish --tag=next",
-    "release:beta": "npm version prerelease --preid=beta && git push origin --follow-tags && npm publish --tag=next"
+    "setup:github": "setup-github"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
@@ -83,12 +81,14 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "oxfmt": "^0.82.0",
     "oxlint": "^1.97.0",
     "preact": "^11.3.0",
     "publint": "^0.3.25",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "setup-github": "^1.5.1",
     "tailwindcss": "^4.3.5",
     "tsc-alias": "^1.9.12",
     "typescript": "^7.0.2",

@@ -2,6 +2,7 @@
   "extends": "./tsconfig.preact.json",
   "compilerOptions": {
     "noEmit": false,
+    "types": [],
     "allowImportingTsExtensions": false,
     "rootDir": "./lib",
     "outDir": "./dist",

@@ -98,6 +98,18 @@ export default defineConfig(({ mode }) => ({
   },
   root: "src/client",
   test: {
+    coverage: {
+      include: ["lib/**/*.{js,ts,tsx}"],
+      reporter: ["text"],
+      thresholds: {
+        // Raised by `npm test` whenever coverage improves, toward a goal of 80%
+        autoUpdate: true,
+        branches: 20.38,
+        functions: 44.44,
+        lines: 22.58,
+        statements: 22.58,
+      },
+    },
     include: ["lib/**/*.test.{ts,tsx}", "src/**/*.test.{ts,tsx}"],
   },
   // Sets the `jsxImportSource` based on the JSX library
