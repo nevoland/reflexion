@@ -74,7 +74,7 @@
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.6",
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "@preact/preset-vite": "^2.10.6",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.12",
@@ -82,22 +82,22 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/coverage-v8": "^5.1.2",
-    "oxfmt": "^0.83.0",
-    "oxlint": "^1.98.0",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
     "preact": "^11.3.0",
     "publint": "^0.3.25",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "setup-github": "^1.6.1",
+    "setup-github": "^1.8.0",
     "tailwindcss": "^4.3.5",
     "tsc-alias": "^1.9.12",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.4",
-    "vite-plugin-module-list": "^3.0.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vite-plugin-module-list": "^3.0.1",
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@nevoland/get-global": "^2.1.0",
+    "@nevoland/get-global": "^2.1.1",
     "clsx": "^2.1.1"
   },
   "peerDependencies": {
